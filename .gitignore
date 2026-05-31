@@ -1,0 +1,8 @@
+.venv/
+__pycache__/
+*.pyc
+*.db
+.env
+retris.db
+/static/game/*.apk
+/static/game/*.tar.gz

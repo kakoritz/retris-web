@@ -1,0 +1,283 @@
+/* RETRIS Web Portal — dark NES aesthetic, PC-first */
+:root {
+  --bg:      #0f0f23;
+  --bg2:     #13132e;
+  --border:  #3a3a70;
+  --accent:  #ffdc32;
+  --cyan:    #00d4ff;
+  --purple:  #a000f0;
+  --green:   #00c864;
+  --red:     #ff3232;
+  --text:    #c8c8dc;
+  --muted:   #5a5a90;
+  --white:   #ffffff;
+  --radius:  8px;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Courier New', Courier, monospace;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ── Header ────────────────────────────────────────────────────────────────── */
+header {
+  background: var(--bg2);
+  border-bottom: 2px solid var(--border);
+  padding: 0 24px;
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  height: 54px;
+  flex-shrink: 0;
+}
+
+.logo {
+  font-size: 24px;
+  font-weight: bold;
+  color: var(--accent);
+  letter-spacing: 4px;
+  text-decoration: none;
+}
+.logo span { color: var(--purple); }
+
+nav { display: flex; gap: 16px; margin-left: 8px; }
+nav a {
+  color: var(--muted);
+  text-decoration: none;
+  font-size: 13px;
+  padding: 4px 8px;
+  border-radius: var(--radius);
+  transition: color .15s, background .15s;
+}
+nav a:hover { color: var(--white); background: var(--border); }
+nav a.active { color: var(--accent); }
+
+.header-auth { margin-left: auto; display: flex; gap: 8px; align-items: center; }
+.header-auth .username { color: var(--cyan); font-size: 13px; }
+
+/* ── Main portal grid ───────────────────────────────────────────────────────── */
+main {
+  display: grid;
+  grid-template-columns: 240px 1fr 300px;
+  gap: 0;
+  flex: 1;
+  min-height: 0;
+}
+
+.panel {
+  background: var(--bg2);
+  border-right: 1px solid var(--border);
+  padding: 20px 16px;
+  overflow-y: auto;
+}
+.panel:last-child { border-right: none; border-left: 1px solid var(--border); }
+
+.panel h2 {
+  color: var(--accent);
+  font-size: 13px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  margin-bottom: 16px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border);
+}
+
+/* ── Game panel ─────────────────────────────────────────────────────────────── */
+.game-panel {
+  background: var(--bg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+
+canvas#canvas {
+  display: block;
+  background: var(--bg);
+}
+
+.game-loading {
+  text-align: center;
+  color: var(--muted);
+}
+.game-loading .retris-title {
+  font-size: 36px;
+  letter-spacing: 6px;
+  color: var(--accent);
+  margin-bottom: 16px;
+}
+.progress-bar {
+  width: 300px;
+  height: 8px;
+  background: var(--border);
+  border-radius: 4px;
+  overflow: hidden;
+  margin: 12px auto;
+}
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--purple), var(--cyan));
+  width: 0%;
+  transition: width .3s;
+  animation: pulse 2s ease-in-out infinite;
+}
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.6} }
+
+/* ── Auth forms (left panel) ────────────────────────────────────────────────── */
+.auth-tabs { display: flex; gap: 0; margin-bottom: 16px; }
+.auth-tab {
+  flex: 1;
+  padding: 8px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  color: var(--muted);
+  font-family: inherit;
+  font-size: 12px;
+  cursor: pointer;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  transition: all .15s;
+}
+.auth-tab:first-child { border-radius: var(--radius) 0 0 var(--radius); }
+.auth-tab:last-child  { border-radius: 0 var(--radius) var(--radius) 0; }
+.auth-tab.active { background: var(--border); color: var(--accent); }
+
+.form-group { margin-bottom: 12px; }
+.form-group label { display: block; font-size: 11px; color: var(--muted); margin-bottom: 4px; letter-spacing: 1px; }
+.form-group input {
+  width: 100%;
+  padding: 8px 10px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  color: var(--white);
+  font-family: inherit;
+  font-size: 13px;
+  outline: none;
+  transition: border-color .15s;
+}
+.form-group input:focus { border-color: var(--cyan); }
+
+.btn {
+  display: block;
+  width: 100%;
+  padding: 10px;
+  background: var(--border);
+  border: none;
+  border-radius: var(--radius);
+  color: var(--white);
+  font-family: inherit;
+  font-size: 13px;
+  letter-spacing: 1px;
+  cursor: pointer;
+  transition: background .15s, color .15s;
+  text-transform: uppercase;
+}
+.btn:hover { background: var(--accent); color: var(--bg); }
+.btn.primary { background: var(--purple); }
+.btn.primary:hover { background: var(--cyan); color: var(--bg); }
+.btn.danger { background: #3a1428; color: var(--red); }
+
+.auth-error { color: var(--red); font-size: 12px; margin-top: 8px; min-height: 18px; }
+
+.player-stats { margin-top: 16px; }
+.stat-row { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid var(--border); font-size: 13px; }
+.stat-row .label { color: var(--muted); }
+.stat-row .value { color: var(--accent); font-weight: bold; }
+
+.guest-notice {
+  background: #1a1a3a;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 12px;
+  font-size: 12px;
+  color: var(--muted);
+  text-align: center;
+  margin-top: 8px;
+}
+.guest-notice strong { color: var(--accent); }
+
+/* ── Leaderboard panel ──────────────────────────────────────────────────────── */
+.period-tabs { display: flex; gap: 4px; margin-bottom: 12px; flex-wrap: wrap; }
+.period-tab {
+  padding: 4px 8px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  color: var(--muted);
+  font-family: inherit;
+  font-size: 11px;
+  cursor: pointer;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  transition: all .15s;
+}
+.period-tab.active { background: var(--border); color: var(--accent); border-color: var(--accent); }
+
+.lb-date { font-size: 11px; color: var(--muted); margin-bottom: 12px; }
+
+.lb-entry {
+  display: grid;
+  grid-template-columns: 28px 1fr auto;
+  gap: 4px;
+  align-items: center;
+  padding: 6px 4px;
+  border-radius: 4px;
+  font-size: 12px;
+  transition: background .1s;
+}
+.lb-entry:hover { background: var(--border); }
+.lb-entry.me { background: #1e1e40; border-left: 2px solid var(--cyan); }
+
+.lb-rank { color: var(--muted); font-size: 11px; text-align: right; }
+.lb-rank.gold   { color: #ffd700; font-weight: bold; }
+.lb-rank.silver { color: #c0c0c0; font-weight: bold; }
+.lb-rank.bronze { color: #cd7f32; font-weight: bold; }
+
+.lb-name  { color: var(--white); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lb-name.me { color: var(--cyan); }
+.lb-score { color: var(--accent); font-weight: bold; text-align: right; white-space: nowrap; }
+
+.lb-separator { border: none; border-top: 1px dashed var(--border); margin: 4px 0; }
+.lb-my-rank { padding: 6px 4px; font-size: 11px; color: var(--cyan); }
+
+.lb-empty { color: var(--muted); font-size: 12px; text-align: center; padding: 20px 0; }
+.lb-footer { font-size: 10px; color: var(--muted); text-align: right; margin-top: 8px; }
+
+/* ── Score banner ───────────────────────────────────────────────────────────── */
+.score-banner {
+  position: fixed;
+  top: 64px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--bg2);
+  border: 2px solid var(--accent);
+  border-radius: var(--radius);
+  padding: 12px 24px;
+  text-align: center;
+  z-index: 100;
+  display: none;
+  animation: slideDown .3s ease;
+}
+@keyframes slideDown { from{transform:translateX(-50%) translateY(-20px);opacity:0} to{transform:translateX(-50%) translateY(0);opacity:1} }
+.score-banner .score-val { font-size: 28px; color: var(--accent); font-weight: bold; }
+.score-banner .score-lbl { font-size: 12px; color: var(--muted); margin-top: 4px; }
+.score-banner .share-btn {
+  display: inline-block;
+  margin-top: 8px;
+  padding: 4px 12px;
+  background: var(--border);
+  border-radius: var(--radius);
+  font-size: 11px;
+  cursor: pointer;
+  color: var(--cyan);
+}
+
+/* ── Utilities ──────────────────────────────────────────────────────────────── */
+.hidden { display: none !important; }
