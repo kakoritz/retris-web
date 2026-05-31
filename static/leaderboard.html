@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>RETRIS — Global Leaderboard</title>
+  <meta name="description" content="RETRIS global leaderboard. Daily, weekly, monthly, and all-time top 100 scores.">
+  <link rel="stylesheet" href="/style.css">
+  <style>
+    .lb-page { max-width: 800px; margin: 0 auto; padding: 24px 16px; }
+    .lb-full-entry {
+      display: grid;
+      grid-template-columns: 44px 1fr 120px 60px 60px 90px;
+      gap: 8px;
+      align-items: center;
+      padding: 10px 8px;
+      border-radius: 6px;
+      font-size: 13px;
+      border-bottom: 1px solid var(--border);
+    }
+    .lb-full-entry:hover { background: var(--bg2); }
+    .lb-full-entry.me { background: #1e1e40; }
+    .lb-header { color: var(--muted); font-size: 11px; letter-spacing: 1px; font-weight: bold; }
+    .lb-col-score { text-align: right; }
+    .lb-col-lines, .lb-col-level { text-align: center; color: var(--muted); }
+    .lb-col-time { text-align: right; color: var(--muted); font-size: 11px; }
+    .lb-title-row { display: flex; align-items: baseline; gap: 16px; margin-bottom: 20px; flex-wrap: wrap; }
+    .lb-total { font-size: 13px; color: var(--muted); }
+    .lb-my-rank-bar {
+      background: #1e1e40;
+      border: 1px solid var(--cyan);
+      border-radius: 6px;
+      padding: 10px 16px;
+      margin: 12px 0;
+      font-size: 13px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <a class="logo" href="/">RET<span>RIS</span></a>
+  <nav>
+    <a href="/">Play</a>
+    <a href="/leaderboard.html" class="active">Leaderboard</a>
+  </nav>
+  <div class="header-auth" id="header-auth">
+    <span class="username muted">Guest</span>
+  </div>
+</header>
+
+<div class="lb-page">
+  <div class="lb-title-row">
+    <h1 style="color:var(--accent);font-size:24px;letter-spacing:3px">GLOBAL LEADERBOARD</h1>
+    <span class="lb-total" id="lb-total"></span>
+  </div>
+
+  <div class="period-tabs" style="margin-bottom:16px">
+    <button class="period-tab active" data-period="daily"   onclick="setPeriod('daily')">TODAY</button>
+    <button class="period-tab"         data-period="weekly"  onclick="setPeriod('weekly')">THIS WEEK</button>
+    <button class="period-tab"         data-period="monthly" onclick="setPeriod('monthly')">THIS MONTH</button>
+    <button class="period-tab"         data-period="alltime" onclick="setPeriod('alltime')">ALL TIME</button>
+  </div>
+
+  <div class="lb-date" id="lb-date" style="margin-bottom:16px"></div>
+
+  <div id="my-rank-bar" class="lb-my-rank-bar hidden"></div>
+
+  <!-- Table header -->
+  <div class="lb-full-entry lb-header">
+    <span>RANK</span>
+    <span>PLAYER</span>
+    <span class="lb-col-score">SCORE</span>
+    <span class="lb-col-level">LVL</span>
+    <span class="lb-col-lines">LINES</span>
+    <span class="lb-col-time">TIME</span>
+  </div>
+
+  <div id="lb-full-list"><div class="lb-empty" style="padding:32px;text-align:center;color:var(--muted)">Loading...</div></div>
+</div>
+
+<script src="/game.js"></script>
+<script>
+  window.addEventListener('load', () => {
+    updateHeaderAuth();
+    refreshLeaderboardFull();
+  });
+
+  let currentPeriod = 'daily';
+
+  function setPeriod(period) {
+    currentPeriod = period;
+    document.querySelectorAll('.period-tab').forEach(el => {
+      el.classList.toggle('active', el.dataset.period === period);
+    });
+    refreshLeaderboardFull();
+  }
+
+  function fmtTime(s) {
+    const m = Math.floor(s / 60), sec = Math.floor(s % 60);
+    return `${m}:${sec.toString().padStart(2,'0')}`;
+  }
+
+  async function refreshLeaderboardFull() {
+    const {ok, data} = await apiGet(`/api/scores/leaderboard?period=${currentPeriod}&limit=100`, Auth.isLoggedIn);
+    if (!ok) return;
+
+    document.getElementById('lb-date').textContent = data.date_label;
+    document.getElementById('lb-total').textContent = `${data.total_scores} players on the board`;
+
+    // Player rank bar
+    const rankBar = document.getElementById('my-rank-bar');
+    if (Auth.isLoggedIn && data.player_rank && !data.entries.some(e => e.username === Auth.username)) {
+      rankBar.classList.remove('hidden');
+      rankBar.innerHTML = `
+        <span>Your rank: <strong style="color:var(--cyan)">#${data.player_rank}</strong> — ${Auth.username}</span>
+        <strong style="color:var(--accent)">${(data.player_score||0).toLocaleString()}</strong>
+      `;
+    } else {
+      rankBar.classList.add('hidden');
+    }
+
+    const rankLabel = r => r === 1 ? '🥇' : r === 2 ? '🥈' : r === 3 ? '🥉' : `${r}.`;
+    const rankClass = r => r <= 3 ? ['gold','silver','bronze'][r-1] : '';
+
+    const html = data.entries.map(e => {
+      const isMe = Auth.isLoggedIn && e.username === Auth.username;
+      return `<div class="lb-full-entry${isMe ? ' me' : ''}">
+        <span class="lb-rank ${rankClass(e.rank)}">${rankLabel(e.rank)}</span>
+        <span class="lb-name${isMe ? ' me' : ''}">${e.username}</span>
+        <span class="lb-col-score" style="color:var(--accent);font-weight:bold">${e.score.toLocaleString()}</span>
+        <span class="lb-col-level">${e.level}</span>
+        <span class="lb-col-lines">${e.lines}</span>
+        <span class="lb-col-time">${fmtTime(e.duration_s)}</span>
+      </div>`;
+    }).join('');
+
+    document.getElementById('lb-full-list').innerHTML = html ||
+      '<div class="lb-empty" style="padding:32px;text-align:center;color:var(--muted)">No scores yet this period. Play first!</div>';
+  }
+</script>
+</body>
+</html>
